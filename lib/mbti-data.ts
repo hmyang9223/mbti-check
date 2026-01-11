@@ -173,10 +173,10 @@ export interface MBTIResult {
 
 export function calculateMBTI(answers: Record<string, 'A' | 'B'>): MBTIResult {
   // 4축 점수 계산
-  let axis1Score = 0; // 집권(-) vs 분권(+)
-  let axis2Score = 0; // 안정(-) vs 혁신(+)
-  let axis3Score = 0; // 원칙(-) vs 실용(+)
-  let axis4Score = 0; // 내부(-) vs 외부(+)
+  let axis1Score = 0; // 집권(-) vs 분권(+) → J/P
+  let axis2Score = 0; // 안정(-) vs 혁신(+) → S/N
+  let axis3Score = 0; // 원칙(-) vs 실용(+) → T/F
+  let axis4Score = 0; // 내부(-) vs 외부(+) → I/E
   
   Object.entries(answers).forEach(([qId, answer]) => {
     const question = questions.find(q => q.id === qId);
@@ -190,196 +190,197 @@ export function calculateMBTI(answers: Record<string, 'A' | 'B'>): MBTIResult {
     else axis4Score += score;
   });
   
-  // MBTI 타입 결정
+  // MBTI 타입 결정 (실제 MBTI 순서: E/I - S/N - T/F - J/P)
   const type = 
-    (axis1Score > 0 ? 'D' : 'C') + // D=분권, C=집권
-    (axis2Score > 0 ? 'I' : 'S') + // I=혁신, S=안정
-    (axis3Score > 0 ? 'P' : 'J') + // P=실용, J=원칙
-    (axis4Score > 0 ? 'E' : 'I');  // E=외부, I=내부
+    (axis4Score > 0 ? 'E' : 'I') + // E=외부지향, I=내부지향
+    (axis2Score > 0 ? 'N' : 'S') + // N=혁신(iNtuition), S=안정(Sensing)
+    (axis3Score > 0 ? 'F' : 'T') + // F=실용(Feeling), T=원칙(Thinking)
+    (axis1Score > 0 ? 'P' : 'J');  // P=분권(Perceiving), J=집권(Judging)
   
   // 점수를 퍼센트로 변환 (3개 질문이므로 -3~3 범위)
   const toPercent = (score: number) => Math.round(((score + 3) / 6) * 100);
   
+  // MBTI 표준 순서로 재정렬 (E/I - S/N - T/F - J/P)
   const scores = {
     axis1: { 
-      name: "의사결정", 
-      left: 100 - toPercent(axis1Score), 
-      right: toPercent(axis1Score),
-      leftLabel: "집권",
-      rightLabel: "분권"
-    },
-    axis2: { 
-      name: "혁신성", 
-      left: 100 - toPercent(axis2Score), 
-      right: toPercent(axis2Score),
-      leftLabel: "안정",
-      rightLabel: "혁신"
-    },
-    axis3: { 
-      name: "가치관", 
-      left: 100 - toPercent(axis3Score), 
-      right: toPercent(axis3Score),
-      leftLabel: "원칙",
-      rightLabel: "실용"
-    },
-    axis4: { 
-      name: "관계", 
+      name: "관계 지향성 (E/I)", 
       left: 100 - toPercent(axis4Score), 
       right: toPercent(axis4Score),
-      leftLabel: "내부",
-      rightLabel: "외부"
+      leftLabel: "내부(I)",
+      rightLabel: "외부(E)"
+    },
+    axis2: { 
+      name: "혁신성 (S/N)", 
+      left: 100 - toPercent(axis2Score), 
+      right: toPercent(axis2Score),
+      leftLabel: "안정(S)",
+      rightLabel: "혁신(N)"
+    },
+    axis3: { 
+      name: "가치관 (T/F)", 
+      left: 100 - toPercent(axis3Score), 
+      right: toPercent(axis3Score),
+      leftLabel: "원칙(T)",
+      rightLabel: "실용(F)"
+    },
+    axis4: { 
+      name: "의사결정 (J/P)", 
+      left: 100 - toPercent(axis1Score), 
+      right: toPercent(axis1Score),
+      leftLabel: "집권(J)",
+      rightLabel: "분권(P)"
     }
   };
   
-  // MBTI별 매핑
+  // MBTI별 매핑 (실제 MBTI 형식: E/I-S/N-T/F-J/P)
   const mbtiMap: Record<string, Omit<MBTIResult, 'scores'>> = {
-    'DIPE': {
-      type: 'DIPE',
-      title: '혁신 도전자형 연구소',
-      description: '분권적이고 혁신적이며 실용적으로 외부 협력을 활발히 하는 조직',
-      similarCompanies: ['Pfizer', 'Merck'],
-      strengths: ['빠른 의사결정', '외부 협업 활발', '혁신적 시도'],
-      warnings: ['내부 통합 필요', '원칙 준수 체계 보완'],
+    'ENFP': {
+      type: 'ENFP',
+      title: '열정적 혁신가형 연구소',
+      description: '외부 협력이 활발하고 혁신적이며 실용적으로 분권화된 조직',
+      similarCompanies: ['Pfizer', 'Moderna'],
+      strengths: ['빠른 의사결정', '외부 협업 활발', '혁신적 시도', '유연한 조직문화'],
+      warnings: ['내부 통합 필요', '원칙 준수 체계 보완', '일관성 유지'],
       recommendation: '글로벌 협력 네트워크를 강화하고 혁신 파이프라인을 확대하세요'
     },
-    'DIJP': {
-      type: 'DIJP',
-      title: '원칙적 혁신가형 연구소',
-      description: '분권적이고 혁신적이며 원칙을 지키면서도 외부 협력을 중시',
+    'ENTP': {
+      type: 'ENTP',
+      title: '전략적 혁신가형 연구소',
+      description: '외부 협력이 활발하고 혁신적이며 원칙적으로 분권화된 조직',
       similarCompanies: ['Novartis', 'Johnson & Johnson'],
-      strengths: ['윤리적 혁신', '글로벌 파트너십', '원칙적 경영'],
-      warnings: ['의사결정 속도', '실용성 보완'],
+      strengths: ['윤리적 혁신', '글로벌 파트너십', '원칙적 경영', '전략적 사고'],
+      warnings: ['실용성 보완', '실행력 강화'],
       recommendation: '윤리적 혁신을 강점으로 ESG 중심의 글로벌 협력을 추구하세요'
     },
-    'DSPE': {
-      type: 'DSPE',
-      title: '안정적 네트워커형 연구소',
-      description: '분권적이고 안정적이며 실용적으로 외부 협력 활발',
+    'ESFP': {
+      type: 'ESFP',
+      title: '실용적 네트워커형 연구소',
+      description: '외부 협력이 활발하고 안정적이며 실용적으로 분권화된 조직',
       similarCompanies: ['Roche', 'AbbVie'],
-      strengths: ['안정적 성장', '외부 네트워크', '실용적 판단'],
-      warnings: ['혁신 동력 필요', '내부 결속력'],
+      strengths: ['안정적 성장', '외부 네트워크', '실용적 판단', '빠른 적응'],
+      warnings: ['혁신 동력 필요', '장기 전략'],
       recommendation: '안정적 기반을 바탕으로 점진적 혁신 프로젝트를 시작하세요'
     },
-    'DSJP': {
-      type: 'DSJP',
-      title: '원칙적 안정가형 연구소',
-      description: '분권적이고 안정적이며 원칙을 중시하고 외부 협력 활발',
+    'ESTP': {
+      type: 'ESTP',
+      title: '능동적 실행형 연구소',
+      description: '외부 협력이 활발하고 안정적이며 원칙적으로 분권화된 조직',
       similarCompanies: ['GSK', 'Sanofi'],
-      strengths: ['안정적 운영', '윤리 경영', '글로벌 협력'],
-      warnings: ['혁신 속도', '실용성'],
+      strengths: ['안정적 운영', '윤리 경영', '글로벌 협력', '빠른 실행'],
+      warnings: ['혁신 속도', '유연성'],
       recommendation: '안정적 기반 위에 제한적 혁신 투자를 시도하세요'
     },
-    'DIPI': {
-      type: 'DIPI',
-      title: '내부 혁신형 연구소',
-      description: '분권적이고 혁신적이며 실용적이지만 내부 중심',
+    'INFP': {
+      type: 'INFP',
+      title: '이상주의 혁신형 연구소',
+      description: '내부 중심적이고 혁신적이며 실용적으로 분권화된 조직',
       similarCompanies: ['Gilead Sciences', 'Regeneron'],
-      strengths: ['내부 혁신력', '빠른 실행', '실용적 접근'],
-      warnings: ['외부 협력 부족', '폐쇄성'],
+      strengths: ['내부 혁신력', '빠른 실행', '실용적 접근', '가치 중심'],
+      warnings: ['외부 협력 부족', '폐쇄성', '현실성'],
       recommendation: '내부 혁신을 외부 파트너십으로 확장하여 시너지를 창출하세요'
     },
-    'DIJI': {
-      type: 'DIJI',
-      title: '원칙적 내부혁신형 연구소',
-      description: '분권적이고 혁신적이며 원칙적이지만 내부 중심',
+    'INTP': {
+      type: 'INTP',
+      title: '분석적 혁신형 연구소',
+      description: '내부 중심적이고 혁신적이며 원칙적으로 분권화된 조직',
       similarCompanies: ['Biogen', 'Amgen'],
-      strengths: ['윤리적 혁신', '내부 결속', '원칙 준수'],
-      warnings: ['외부 협력 부족', '유연성'],
+      strengths: ['윤리적 혁신', '내부 결속', '원칙 준수', '논리적 분석'],
+      warnings: ['외부 협력 부족', '실행력', '소통'],
       recommendation: '원칙을 유지하면서 선택적 외부 협력을 시도하세요'
     },
-    'DSPI': {
-      type: 'DSPI',
-      title: '실용적 안정형 연구소',
-      description: '분권적이고 안정적이며 실용적이지만 내부 중심',
+    'ISFP': {
+      type: 'ISFP',
+      title: '조화로운 실행형 연구소',
+      description: '내부 중심적이고 안정적이며 실용적으로 분권화된 조직',
       similarCompanies: ['Eli Lilly', 'Bristol Myers Squibb'],
-      strengths: ['안정적 운영', '실용적 판단', '내부 효율'],
-      warnings: ['혁신 부족', '외부 개방성'],
+      strengths: ['안정적 운영', '실용적 판단', '내부 효율', '조화로운 문화'],
+      warnings: ['혁신 부족', '외부 개방성', '전략적 사고'],
       recommendation: '안정성을 유지하며 점진적으로 외부 네트워크를 확대하세요'
     },
-    'DSJI': {
-      type: 'DSJI',
-      title: '전통적 안정형 연구소',
-      description: '분권적이고 안정적이며 원칙적이고 내부 중심',
+    'ISTP': {
+      type: 'ISTP',
+      title: '효율적 실행형 연구소',
+      description: '내부 중심적이고 안정적이며 원칙적으로 분권화된 조직',
       similarCompanies: ['Takeda', 'Astellas'],
-      strengths: ['안정성', '원칙 준수', '내부 결속'],
-      warnings: ['혁신 부족', '외부 협력', '변화 속도'],
+      strengths: ['안정성', '원칙 준수', '내부 결속', '효율적 실행'],
+      warnings: ['혁신 부족', '외부 협력', '변화 대응'],
       recommendation: '전통적 강점을 유지하며 혁신과 개방성을 점진적으로 도입하세요'
     },
-    'CIPE': {
-      type: 'CIPE',
-      title: '중앙집권 혁신형 연구소',
-      description: '집권적이지만 혁신적이고 실용적이며 외부 협력 활발',
+    'ENFJ': {
+      type: 'ENFJ',
+      title: '영향력 있는 리더형 연구소',
+      description: '외부 협력이 활발하고 혁신적이며 실용적으로 집권화된 조직',
       similarCompanies: ['AstraZeneca', 'Bayer'],
-      strengths: ['강력한 리더십', '혁신 동력', '외부 협력'],
-      warnings: ['권한 위임', '현장 자율성'],
+      strengths: ['강력한 리더십', '혁신 동력', '외부 협력', '영향력'],
+      warnings: ['권한 위임', '현장 자율성', '미시관리'],
       recommendation: '강력한 리더십으로 혁신을 주도하되 현장 권한을 확대하세요'
     },
-    'CIJP': {
-      type: 'CIJP',
-      title: '원칙적 중앙혁신형 연구소',
-      description: '집권적이지만 혁신적이고 원칙적이며 외부 협력 활발',
+    'ENTJ': {
+      type: 'ENTJ',
+      title: '전략적 리더형 연구소',
+      description: '외부 협력이 활발하고 혁신적이며 원칙적으로 집권화된 조직',
       similarCompanies: ['Boehringer Ingelheim', 'Novo Nordisk'],
-      strengths: ['통합 혁신', '윤리 경영', '글로벌 협력'],
-      warnings: ['의사결정 속도', '현장 자율성'],
+      strengths: ['통합 혁신', '윤리 경영', '글로벌 협력', '전략적 리더십'],
+      warnings: ['현장 자율성', '공감 능력'],
       recommendation: '중앙의 원칙적 혁신 전략을 현장에 효과적으로 전달하세요'
     },
-    'CSPE': {
-      type: 'CSPE',
-      title: '중앙집권 실용형 연구소',
-      description: '집권적이고 안정적이며 실용적이고 외부 협력 활발',
+    'ESFJ': {
+      type: 'ESFJ',
+      title: '협력적 안정형 연구소',
+      description: '외부 협력이 활발하고 안정적이며 실용적으로 집권화된 조직',
       similarCompanies: ['Teva', 'Mylan'],
-      strengths: ['효율적 운영', '실용적 판단', '외부 네트워크'],
-      warnings: ['혁신 부족', '권한 위임'],
+      strengths: ['효율적 운영', '실용적 판단', '외부 네트워크', '협력 문화'],
+      warnings: ['혁신 부족', '권한 위임', '변화 대응'],
       recommendation: '효율성을 유지하며 혁신 인센티브를 도입하세요'
     },
-    'CSJP': {
-      type: 'CSJP',
-      title: '원칙적 중앙안정형 연구소',
-      description: '집권적이고 안정적이며 원칙적이고 외부 협력 활발',
+    'ESTJ': {
+      type: 'ESTJ',
+      title: '체계적 관리형 연구소',
+      description: '외부 협력이 활발하고 안정적이며 원칙적으로 집권화된 조직',
       similarCompanies: ['Merck KGaA', 'UCB'],
-      strengths: ['안정적 운영', '원칙 준수', '글로벌 협력'],
+      strengths: ['안정적 운영', '원칙 준수', '글로벌 협력', '체계적 관리'],
       warnings: ['혁신 속도', '현장 자율성', '유연성'],
       recommendation: '안정성과 원칙을 유지하며 제한적 혁신을 시도하세요'
     },
-    'CIPI': {
-      type: 'CIPI',
-      title: '내부중심 혁신형 연구소',
-      description: '집권적이지만 혁신적이고 실용적이며 내부 중심',
-      similarCompanies: ['Vertex', 'Moderna'],
-      strengths: ['통합 혁신', '빠른 실행', '내부 결속'],
+    'INFJ': {
+      type: 'INFJ',
+      title: '비전 제시형 연구소',
+      description: '내부 중심적이고 혁신적이며 실용적으로 집권화된 조직',
+      similarCompanies: ['Vertex', 'Regeneron'],
+      strengths: ['통합 혁신', '빠른 실행', '내부 결속', '명확한 비전'],
       warnings: ['외부 협력', '권한 위임', '개방성'],
       recommendation: '강력한 내부 혁신을 외부로 확장하여 생태계를 구축하세요'
     },
-    'CIJI': {
-      type: 'CIJI',
-      title: '원칙적 내부혁신형 연구소',
-      description: '집권적이지만 혁신적이고 원칙적이며 내부 중심',
+    'INTJ': {
+      type: 'INTJ',
+      title: '전략적 독립형 연구소',
+      description: '내부 중심적이고 혁신적이며 원칙적으로 집권화된 조직',
       similarCompanies: ['Celgene', 'Alexion'],
-      strengths: ['윤리적 혁신', '통합 리더십', '내부 결속'],
-      warnings: ['외부 협력', '유연성', '개방성'],
+      strengths: ['윤리적 혁신', '통합 리더십', '내부 결속', '독립적 전략'],
+      warnings: ['외부 협력', '유연성', '개방성', '소통'],
       recommendation: '원칙적 혁신을 유지하며 선택적 외부 협력을 추구하세요'
     },
-    'CSPI': {
-      type: 'CSPI',
-      title: '전통적 집권형 연구소',
-      description: '집권적이고 안정적이며 실용적이고 내부 중심',
+    'ISFJ': {
+      type: 'ISFJ',
+      title: '헌신적 안정형 연구소',
+      description: '내부 중심적이고 안정적이며 실용적으로 집권화된 조직',
       similarCompanies: ['Takeda', 'Otsuka'],
-      strengths: ['효율적 운영', '실용적 판단', '내부 효율'],
-      warnings: ['혁신 부족', '외부 협력', '권한 위임'],
+      strengths: ['효율적 운영', '실용적 판단', '내부 효율', '헌신적 문화'],
+      warnings: ['혁신 부족', '외부 협력', '권한 위임', '변화 대응'],
       recommendation: '효율성을 유지하며 혁신과 개방성을 점진적으로 도입하세요'
     },
-    'CSJI': {
-      type: 'CSJI',
-      title: '보수적 안정형 연구소',
-      description: '집권적이고 안정적이며 원칙적이고 내부 중심',
+    'ISTJ': {
+      type: 'ISTJ',
+      title: '전통적 보수형 연구소',
+      description: '내부 중심적이고 안정적이며 원칙적으로 집권화된 조직',
       similarCompanies: ['Daiichi Sankyo', 'Eisai'],
-      strengths: ['안정성', '원칙 준수', '내부 통제'],
+      strengths: ['안정성', '원칙 준수', '내부 통제', '신뢰성'],
       warnings: ['혁신 부족', '외부 협력', '변화 속도', '자율성'],
       recommendation: '안정성을 기반으로 혁신, 개방성, 권한위임을 단계적으로 도입하세요'
     }
   };
   
-  const result = mbtiMap[type] || mbtiMap['CSJI'];
+  const result = mbtiMap[type] || mbtiMap['ISTJ'];
   
   return {
     ...result,
